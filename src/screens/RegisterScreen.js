@@ -8,7 +8,9 @@ const formReducer = ( state, action) => {
   switch (action.type) {
     case "UPDATE_FIELD":
       return {...state, [action.field]: action.value, error: ''}
+
     case "VALIDATE_AND_SUBMIT":
+      console.log("Current State:", JSON.stringify(state, null, 2));
       if (!state.fullName || !state.email || !state.role || !state.userName || !state.phoneNumber|| !state.password || !state.confirmPassword){
          Alert.alert("กรุณากรอกข้อมูลให้ครบถ้วน")
         return{...state, error:"กรุณากรอกข้อมูลให้ครบถ้วน"}
@@ -22,93 +24,41 @@ const formReducer = ( state, action) => {
       if (state.password !== state.confirmPassword){
         Alert.alert("รหัสผ่านของคุณไม่ตรงกัน")
         return{...state, error:"รหัสผ่านของคุณไม่ตรงกัน"}
-      }
-      
+      } 
+  
       Alert.alert("ส่งข้อมูลเรียบร้อย")
       return { ...state, error: '', isSuccess: true };
+
     case "RESET":
-       // เพิ่ม case นี้ไว้สำหรับเคลียร์ค่าหลังเปลี่ยนหน้าไปแล้ว (Option)
-       return { ...state, isSuccess: false };
-      
+       return { ...state, isSuccess: false };   
+
     default:
       return state
   }
-
 }
 
-
-
 const RegisterScreen = ({ navigation }) => {
-  // const [form, setForm] = useState({
-  //   fullName:'',
-  //   email:'',
-  //   role:'Programmer',
-  //   userName:'',
-  //   phoneNumber:'',
-  //   password:'',
-  //   confirmPassword:''
-  // });
-  // ✅ เพิ่มส่วนนี้: เฝ้าดู state.isSuccess
+  const [state, dispath] = useReducer(formReducer, {
+    fullName:'', email:'', role:'Programmer', userName:'', phoneNumber:'', password:'', confirmPassword:'',error:'', isSuccess: false
+  })
+  
   useEffect(() => {
     if (state.isSuccess) {
-      // 1. แจ้งเตือน
       Alert.alert("สำเร็จ", "ส่งข้อมูลเรียบร้อย", [
         {
           text: "ตกลง",
           onPress: () => {
-             // 2. ทำการเปลี่ยนหน้า และส่งข้อมูลไปด้วย
              navigation.navigate('List', { newUser: state }); 
-             
-             // 3. (แนะนำ) รีเซ็ตสถานะ success เพื่อกันไม่ให้มันทำงานซ้ำหากกดย้อนกลับมา
-             dispatch({ type: 'RESET' });
+             dispath({ type: 'RESET' });
           }
         }
       ]);
     }
-  }, [state.isSuccess, navigation]); // ใส่ dependency array ให้ถูกต้อง
+  }, [state.isSuccess, navigation]); 
   
-
-  const [state, dispath] = useReducer(formReducer, {
-    fullName:'', email:'', role:'', userName:'', phoneNumber:'', password:'', confirmPassword:'',error:'', isSuccess: false
-  })
-
-  // const handleChange = (name, value) =>{
-  //   setForm(prev =>({
-  //     ...prev,
-  //     [name]: value
-  //   }));
-  // };
-
-  // const handlesubmit2 = () =>{
-  //   const {fullName, email, role, userName, phoneNumber, password, confirmPassword} = form
-  //   if (!fullName || !email || !role || !userName || !phoneNumber|| !password || !confirmPassword){
-  //     Alert.alert("ERROR", "กรุณากรอกข้อมูลให้ครบถ้วน")
-  //     return
-  //   }
-
-  //   if (password !== confirmPassword){
-  //     Alert.alert("ERROR", "รหัสผ่านไม่ตรงกัน")
-  //     return
-  //   }
-
-  //   Alert.alert("Success", "ลงทะเบียนเรียบร้อยแล้ว", [
-  //     {text:'ตกลง', onPress: () => navigation.navigate('List', {newUser: form})}])
-  // }
-
-  // const checkInput = () =>{
-  //   return Object.values(form).every(value => value.trim() !== '');
-  // }
-
   return(
     <View style = {styles.container}>
       <Text style = {styles.headerLabel}>ลงทะเบียน</Text>
-      {/* <InputBar
-        label={"ชื่อผู้ใช้"}
-        placeholder={"กรอกชื่อผู้ใช้"}
-        value={form.userName}
-        onChangeText={(text) => handleChange('userName', text)} 
-      /> */}
-
       <View>
         <Text style = {styles.label}>ชื่อผู้ใช้</Text>
         <TextInput
@@ -118,7 +68,6 @@ const RegisterScreen = ({ navigation }) => {
         />
       </View>  
 
-
       <View>
         <Text style = {styles.label}>ชื่อ-นามสกุล</Text>
         <TextInput
@@ -127,22 +76,18 @@ const RegisterScreen = ({ navigation }) => {
           onChangeText={(text) => dispath({type:'UPDATE_FIELD', field:'fullName', value:text})}
         />
       </View>
-
-      
+   
       <View>
         <Text style = {styles.label}>เบอร์โทรศัพท์</Text>
         <TextInput
           style={styles.input}
           placeholder='เบอร์โทรศัพท์'
-          onChangeText={(text) => dispath({type:'UPDATE_FIELD', field:'phoneNumber', value:text})}
-          
+          onChangeText={(text) => dispath({type:'UPDATE_FIELD', field:'phoneNumber', value:text})}       
         />
       </View>
-
-      
+  
       <View>
-        <Text style = {styles.label}>ตำแหน่ง</Text>
-        
+        <Text style = {styles.label}>ตำแหน่ง</Text>      
         <View style={styles.rolecontainer}>
           <Picker 
             selectedValue={state.role} 
@@ -168,8 +113,7 @@ const RegisterScreen = ({ navigation }) => {
         <TextInput
           style={styles.input}
           placeholder='รหัสผ่าน'
-          onChangeText={(text) => dispath({type:'UPDATE_FIELD', field:'password', value:text})}
-          
+          onChangeText={(text) => dispath({type:'UPDATE_FIELD', field:'password', value:text})}        
         />
       </View>
 
@@ -192,10 +136,8 @@ const RegisterScreen = ({ navigation }) => {
       >
         <Text style = {{fontSize:19}}>ยืนยัน</Text> 
       </TouchableOpacity>
-
-      {/* <Text>{JSON.stringify(form)}</Text> */}
-    
     </View>
+    
   );
 }
 
